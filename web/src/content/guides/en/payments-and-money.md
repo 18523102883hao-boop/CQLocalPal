@@ -41,6 +41,6 @@ If a small shop's QR code only accepts Chinese cards, the vendor will usually ju
 
 ## Where a local helps
 
-Setting up payments is 90% of the "China is hard" feeling. It's the first thing we do with guests on a [First Night](/en/tours/first-night-chongqing/) — or remotely over WhatsApp with the [¥199 Concierge](/en/tours/concierge/), before you even board the plane.
+Setting up payments is 90% of the "China is hard" feeling. It's the first thing we do with guests on a [First Night](/en/tours/first-night-chongqing/) — or with our [free trip consultation](/en/services/free-consultation/) before you fly.
 
 *Last verified November 2026. Card acceptance in China improves monthly — the setup steps above, however, have been stable for years.*

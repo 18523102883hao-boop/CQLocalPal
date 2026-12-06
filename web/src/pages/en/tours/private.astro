@@ -3,9 +3,9 @@ import Base from '../../../layouts/Base.astro';
 import TrustBar from '../../../components/TrustBar.astro';
 import Price from '../../../components/Price.astro';
 import CTASection from '../../../components/CTASection.astro';
-import { site } from '../../../config';
+import { contactLink } from '../../../config';
 
-const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Buddy! I want a Private Day with a local guide (¥1,600/group). My date is around: ')}`;
+const inquiry = contactLink('Hi CQ Buddy! I want a Private Day with a local guide (¥1,600/group). My date is around: ');
 ---
 <Base title="Private Day with a Local Guide — ¥1,600/group | CQ Buddy" description="Your own English-speaking guide and private car for 8 hours, at your pace: Liziba, Eling Park, Ciqikou, hotpot lunch, Hongya Cave lights. Fixed ¥1,600 per group up to 4, no shopping stops.">
   <section>
@@ -17,7 +17,7 @@ const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Budd
       <p>
         <a class="btn btn-primary" href="/en/booking/?product=private">Plan a private day</a>
         &nbsp;
-        <a class="btn btn-secondary" href={wa} rel="noopener">Ask about your date</a>
+        <a class="btn btn-secondary" href={inquiry} rel="noopener">Ask about your date</a>
       </p>
       <p class="muted small">Proposed standard rate ¥1,600. No payment until your route, host and total are confirmed in writing. Groups of 5+ or multi-day: we quote first, always.</p>
     </div>

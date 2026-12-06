@@ -1,0 +1,123 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { site } from '../../../config';
+import { attractions, guideShops, itineraryDays, services } from '../../../data/services';
+import { pretripFaq } from '../../../data/pretrip-faq';
+
+export function getStaticPaths() {
+  return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const days = service.slug === 'chongqing-city-one-day' ? itineraryDays.slice(0, 1)
+  : service.slug === 'chongqing-wulong-two-days' ? itineraryDays : [];
+const shops = guideShops.filter(shop => shop.href);
+const checkout = service.slug === '72-hour-guide' ? guideShops[0].href : undefined;
+const related = services.filter(other => other.group === service.group && other.slug !== service.slug);
+const requestUrl = `/en/booking/?product=${service.slug}`;
+---
+<Base title={`${service.name} | CQ Buddy`} description={service.intro}>
+  <section class="yellow-band">
+    <div class:list={['container', { 'service-detail-hero': service.cover }]}>
+      <div>
+        <p class="service-crumb"><a href="/en/services/">All services</a> <span aria-hidden="true">/</span> {service.partner ? 'Partner-operated' : 'CQ Buddy'}</p>
+        <h1>{service.name}</h1>
+        {service.slug === '72-hour-guide' && <p class="small guide-list-price">List price <s>US$9.90</s></p>}
+        <p class="service-price service-price-large">{service.price}</p>
+        <p class="catalog-lead">{service.intro}</p>
+        {service.slug === 'on-site-assistance' && (
+          <aside class="emergency-note">
+            <strong>If anyone is in immediate danger, call first.</strong>
+            <div><a href="tel:110">110 Police</a> · <a href="tel:119">119 Fire</a> · <a href="tel:120">120 Ambulance</a></div>
+            <a class="small" href="https://english.www.gov.cn/services/liveinchina/202008/04/content_WS5f29094bc6d029c1c2637342.html">Official emergency contacts</a>
+          </aside>
+        )}
+        <div class="action-row">
+          {checkout && <a class="btn btn-primary" href={checkout}>Buy the US$1.99 guide</a>}
+          <a class={checkout ? 'btn btn-secondary' : 'btn btn-primary'} href={requestUrl}>{checkout ? 'Ask about the guide' : service.action}</a>
+        </div>
+      </div>
+      {service.cover && <img class="service-cover" src={`/images/covers/${service.cover}.webp`} alt="" width="680" height="850" decoding="async" fetchpriority="high" />}
+    </div>
+  </section>
+  <section class="catalog-section">
+    <div class="container service-terms">
+      <div>
+        <h2>What to expect</h2>
+        <ul class="service-details">{service.details.map(detail => <li>{detail}</li>)}</ul>
+        {service.partner && <p><a href="/en/partners/">View travel agency credentials</a>. Your quote identifies the operator responsible for your service.</p>}
+        {service.slug === 'free-consultation' && <p>WhatsApp name: {site.whatsappName}. <a href={`mailto:${site.supportEmail}`}>Email {site.supportEmail}</a>.</p>}
+        {service.slug === 'on-site-assistance' && <p>Our team provides practical support and interpretation. Call the appropriate public emergency service for a police, fire or medical response. <a href="/images/covers/emergency-numbers.webp" download>Save the emergency numbers card</a>.</p>}
+        {service.slug === '72-hour-guide' && shops.length > 0 && (
+          <div>
+            <h3>Where to buy</h3>
+            <ul>{shops.map(shop => <li><a href={shop.href}>{shop.label}</a></li>)}</ul>
+          </div>
+        )}
+        {service.slug === '72-hour-guide' && <p>For free offline essentials, open the <a href="/en/travel-kit/">Chongqing Travel Kit</a>.</p>}
+      </div>
+      <aside class="service-card">
+        <h3>What to send us</h3>
+        <p>{service.prompt}</p>
+        <a class="service-more" href={requestUrl}>Start your request <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </section>
+  {days.length > 0 && (
+    <section class="catalog-section catalog-alt">
+      <div class="container">
+        <h2>Your itinerary</h2>
+        <p>Stop times and any hotel arrangements are confirmed in your quote.</p>
+        <div class="service-grid itinerary-grid">
+          {days.map((day, index) => (
+            <article class="service-card">
+              <p class="service-provider">Day {index + 1}</p>
+              <h3>{day.title}</h3>
+              <ol class="timeline">
+                {day.stops.map(([time, name, detail]) => (
+                  <li><span>{time}</span><strong>{name}</strong><p>{detail}</p></li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  {service.slug === 'attractions' && (
+    <section class="catalog-section catalog-alt">
+      <div class="container">
+        <h2>Which sights fit your trip?</h2>
+        <div class="service-grid">
+          {attractions.map(([name, kind, highlights, watch]) => (
+            <article class="service-card">
+              <p class="service-provider">{kind}</p>
+              <h3>{name}</h3>
+              <p>{highlights}</p>
+              <p><strong>Plan for:</strong> {watch}</p>
+              <a class="service-more" href={`/en/booking/?product=attractions&sight=${encodeURIComponent(name)}`}>Ask about {name}</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  {service.slug === 'free-consultation' && (
+    <section class="catalog-section catalog-alt">
+      <div class="container readable">
+        <h2>Frequently asked before a Chongqing trip</h2>
+        {pretripFaq.map(({ question, answer, href }) => (
+          <details><summary>{question}</summary><p>{answer}{href && <> <a href={href}>National Immigration Administration guidance</a></>}</p></details>
+        ))}
+      </div>
+    </section>
+  )}
+  {related.length > 0 && (
+    <section class="catalog-section">
+      <div class="container">
+        <h2>Related services</h2>
+        <ul class="related-services">{related.map(other => <li><a href={`/en/services/${other.slug}/`}>{other.name} <span>· {other.price}</span></a></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

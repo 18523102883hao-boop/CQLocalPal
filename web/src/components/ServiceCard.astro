@@ -1,0 +1,13 @@
+---
+interface Props {
+  service: { slug: string; name: string; intro: string; price: string; partner?: boolean };
+}
+const {service} = Astro.props;
+---
+<article class="service-card">
+  {service.partner && <p class="service-provider">Partner-operated</p>}
+  <p class="service-price">{service.price}</p>
+  <h3><a href={`/en/services/${service.slug}/`}>{service.name}</a></h3>
+  <p>{service.intro}</p>
+  <a class="service-more" href={`/en/services/${service.slug}/`} aria-label={`View ${service.name}`}>View details <span aria-hidden="true">↗</span></a>
+</article>

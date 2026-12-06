@@ -1,12 +1,11 @@
 ---
 import TravelKit from '../../../layouts/TravelKit.astro';
 import ShareButton from '../../../components/ShareButton.astro';
-import { site } from '../../../config';
+import { site, whatsappUrl } from '../../../config';
 import { getCollection } from 'astro:content';
 
 const guides = (await getCollection('guides')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 const reviewedAt = guides.reduce<string>((acc, g) => (g.data.date.toISOString() > acc ? g.data.date.toISOString() : acc), guides[0]?.data.date.toISOString() ?? '');
-const whatsapp = site.whatsapp;
 ---
 <TravelKit title="Your Chongqing Travel Kit | CQ Buddy" description="Save five verified guides, phrase cards and our public contact to your phone — readable on the plane, no internet needed.">
   <section>
@@ -67,11 +66,10 @@ const whatsapp = site.whatsapp;
       <!-- 公共联系卡 -->
       <h2 style="margin-top:2.5rem;">Public contact card</h2>
       <div class="card">
-        <p><strong>WhatsApp:</strong> <a href={`https://wa.me/${whatsapp}`} rel="noopener">+{whatsapp}</a> <span class="muted small">(needs internet)</span><br />
+        <p><strong>WhatsApp:</strong> {whatsappUrl ? <a href={whatsappUrl} rel="noopener">{site.whatsappName}</a> : site.whatsappName}<br />
         <strong>Email:</strong> <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a><br />
-        <strong>Hours:</strong> {site.supportHours}<br />
-        <strong>Promise:</strong> {site.responsePromise.toLowerCase()}</p>
-        <p class="small muted">Tip: screenshot this card before you fly, so the number is in your photos even without any app.</p>
+        <strong>Concierge hours:</strong> {site.supportHours}</p>
+        <p class="small muted">Tip: screenshot this card before you fly, so the contact details are in your photos even without any app.</p>
       </div>
 
       <!-- 安装引导 -->
@@ -91,7 +89,7 @@ const whatsapp = site.whatsapp;
     </div>
   </section>
 
-  <script is:inline define:vars={{ whatsapp }}>
+  <script is:inline>
     (() => {
       const LS_KEY = 'cqpal-kit-meta';
       const $ = (id) => document.getElementById(id);
@@ -113,7 +111,7 @@ const whatsapp = site.whatsapp;
         $('install-heading').hidden = true; $('install-help').hidden = true;
       }
 
-      if (!('caches' in window) || !('serviceWorker' in window)) {
+      if (!('caches' in window) || !('serviceWorker' in navigator)) {
         els.status.textContent = "Offline saving isn't available in this browser.";
         els.detail.textContent = 'Everything on this page still works online — you can also use your browser\u2019s print or save-page feature.';
         els.save.hidden = true;
@@ -143,6 +141,8 @@ const whatsapp = site.whatsapp;
 
       function buttons({ save, update, retry, clear }) {
         els.save.hidden = !save; els.update.hidden = !update;
+        els.save.disabled = !save;
+
         els.retry.hidden = !retry; els.clear.hidden = !clear;
       }
 
@@ -176,17 +176,21 @@ const whatsapp = site.whatsapp;
         }
 
         // 有保存记录 → 实际校验
+        const newer = saved.version !== manifest.version;
+        if (newer) {
+          els.status.textContent = 'A newer kit is available.';
+          els.detail.textContent = 'You can update now. Any saved files stay available until the new kit is verified.';
+          buttons({ save: false, update: navigator.onLine, retry: false, clear: true });
+          return;
+        }
         const miss = await checkIntegrity(saved.version).catch(() => ['error']);
         if (miss.length === 0) {
           const stale = (Date.now() - new Date(manifest.reviewedAt).getTime()) > 30 * 864e5;
-          const newer = saved.version !== manifest.version;
-          els.status.textContent = newer
-            ? `Saved on this device · ${saved.savedAt.slice(0, 10)} — a newer kit is available.`
-            : `Saved on this device · ${saved.savedAt.slice(0, 10)}`;
+          els.status.textContent = `Saved on this device · ${saved.savedAt.slice(0, 10)}`;
           els.detail.textContent = stale
             ? `This copy was checked on ${manifest.reviewedAt.slice(0, 10)}. Some details may have changed — re-check high-change info (transport, prices) when you're back online.`
-            : (newer ? 'Update keeps the old copy until the new one is fully verified.' : 'All required files verified.');
-          buttons({ save: false, update: newer && navigator.onLine, retry: false, clear: true });
+            : 'All required files verified.';
+          buttons({ save: false, update: false, retry: false, clear: true });
         } else if (miss.length === manifest.entries.filter((e) => e.role === 'required').length) {
           els.status.textContent = 'Your saved files are no longer available.';
           els.detail.textContent = 'The browser may have cleaned them, or site data was cleared. Save again while online.';

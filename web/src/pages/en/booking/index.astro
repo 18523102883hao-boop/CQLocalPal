@@ -1,75 +1,119 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { site } from '../../../config';
-import products from '../../../data/products.json';
-
-const preselect = Astro.url.searchParams.get('product') ?? 'concierge';
-const list = Object.values(products);
+import { site, whatsappUrl } from '../../../config';
+import { attractions, legacyRequests, serviceGroups, services } from '../../../data/services';
 ---
-<Base title="Request a Service | CQ Buddy" description="Send your dates and we'll confirm scope, host, price and refund terms in writing before any payment. Remote support ¥200; experiences on inquiry.">
-  <section>
-    <div class="container" style="max-width:720px;">
-      <p class="eyebrow">Booking request</p>
-      <h1>Tell us your dates.</h1>
-      <p style="font-size:1.1rem;">Fill this in and it opens a WhatsApp chat with everything pre-written — you just press send. A real person replies within 30 minutes during {site.supportHours}. <strong>Nothing is paid at this stage:</strong> we confirm scope, capacity, host and price in writing first; the deposit comes after.</p>
-
-      <form class="booking" id="booking-form">
-        <label for="f-product">Service</label>
-        <select id="f-product" required>
-          {list.map((p) => (
-            <option value={p.id} selected={preselect === p.id}>{p.name} — ¥{p.priceCny.toLocaleString('en-US')} {p.priceUnit}{p.status === 'inquiry' ? ' (inquiry)' : ''}</option>
-          ))}
-        </select>
-        <p class="hint">"(inquiry)" means the team is still being built — we confirm feasibility in writing before any deposit.</p>
-
-        <label for="f-date">Trip / service dates (or "flexible")</label>
-        <input id="f-date" type="text" placeholder="e.g. 18–25 Nov 2026, or flexible" required />
-
-        <label for="f-party">Travellers</label>
-        <input id="f-party" type="number" min="1" max="12" value="2" required />
-
-        <label for="f-name">Your name (optional)</label>
-        <input id="f-name" type="text" placeholder="What should we call you?" />
-
-        <label for="f-notes">Anything we should know? (optional)</label>
-        <textarea id="f-notes" rows="3" placeholder="Kids' ages, dietary needs, arrival time, questions…"></textarea>
-
-        <p class="hint">Nothing is sent to our server — the button below opens WhatsApp on your device with this summary. We only see what you choose to send.</p>
-
-        <p style="margin-top:1.5rem;">
-          <button type="submit" class="btn btn-primary">Send via WhatsApp</button>
-          &nbsp;
-          <a class="btn btn-secondary" href={`mailto:${site.supportEmail}?subject=Booking request`}>Prefer email</a>
-        </p>
-      </form>
-
-      <hr style="border:none;border-top:1px solid var(--sand);margin:2.5rem 0 1.5rem;" />
-      <h2>What happens next</h2>
-      <div class="steps">
-        <div class="step"><h3>We reply</h3><p>Within 30 minutes in support hours: availability, the right service for your group, honest answers.</p></div>
-        <div class="step"><h3>You get it in writing</h3><p>Scope, window, host or backup, meeting details, price, refund terms — on WhatsApp or email, your choice.</p></div>
-        <div class="step"><h3>Then you pay</h3><p>Deposit only after written confirmation, to a verified merchant channel. Balance per the policy of your service.</p></div>
-      </div>
+<Base title="Send a Travel Inquiry | CQ Buddy" description="Ask about a Chongqing trip or service. We confirm price, availability, provider and terms in writing.">
+  <section class="yellow-band">
+    <div class="container">
+      <h1>Send a travel inquiry</h1>
+      <p class="catalog-lead">Choose a service and share your plans. We’ll confirm availability, final price and payment details in writing.</p>
     </div>
   </section>
-
-  <script is:inline define:vars={{ whatsapp: site.whatsapp }}>
-    document.getElementById('booking-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const product = document.getElementById('f-product');
-      const date = document.getElementById('f-date').value.trim();
-      const party = document.getElementById('f-party').value;
-      const name = document.getElementById('f-name').value.trim();
-      const notes = document.getElementById('f-notes').value.trim();
-      const lines = [
-        'Hi CQ Buddy! Booking request:',
-        `• Service: ${product.options[product.selectedIndex].text}`,
-        `• Dates: ${date}`,
-        `• Travellers: ${party}`,
-      ];
-      if (name) lines.push(`• Name: ${name}`);
-      if (notes) lines.push(`• Notes: ${notes}`);
-      window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-    });
-  </script>
+  <section class="catalog-section">
+    <div class="container service-terms">
+      <div>
+        <form class="booking inquiry-form" id="inquiry" data-email={site.supportEmail} data-whatsapp={whatsappUrl} data-sights={JSON.stringify(attractions.map(([name]) => name))} hidden>
+          <label for="product">Which service?</label>
+          <select id="product" name="product" required>
+            {serviceGroups.map(group => (
+              <optgroup label={group.title}>
+                {services.filter(service => service.group === group.id).map(service => (
+                  <option value={service.slug} data-prompt={service.prompt} selected={service.slug === 'free-consultation'}>{service.name}</option>
+                ))}
+              </optgroup>
+            ))}
+            <optgroup label="Other experiences">
+              {legacyRequests.map(service => <option value={service.slug}>{service.name}</option>)}
+            </optgroup>
+          </select>
+          <div class="form-pair">
+            <div><label for="dates">Trip dates <span class="muted">(optional)</span></label><input id="dates" name="dates" maxlength="90" placeholder="e.g. 12–15 January" /></div>
+            <div><label for="travellers">Travellers <span class="muted">(optional)</span></label><input id="travellers" name="travellers" type="number" min="1" max="999" inputmode="numeric" /></div>
+          </div>
+          <label for="notes">How can we help?</label>
+          <p class="hint" id="request-prompt"></p>
+          <textarea id="notes" name="notes" rows="5" maxlength="600" aria-describedby="request-prompt"></textarea>
+          <p class="hint">Leave out payment details, passport numbers and medical records.</p>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" value="email">Open email draft</button>
+            <button type="submit" class="btn btn-secondary" value="copy">Copy inquiry</button>
+            {whatsappUrl && <button type="submit" class="btn btn-secondary" value="whatsapp">Continue in WhatsApp</button>}
+          </div>
+          <p id="copy-status" role="status"></p>
+          <p class="small muted">Review your draft and send it from your own app.</p>
+        </form>
+        <p>Prefer to write directly? <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+        <p class="small"><a href="/en/legal/privacy/">How we handle your information</a></p>
+      </div>
+      <aside class="service-card">
+        <h2>What happens next</h2>
+        <p>For paid services, the written quote includes what’s covered, who operates your booking and the cancellation terms.</p>
+        <p>WhatsApp name: <strong>{site.whatsappName}</strong>.</p>
+        <a href="/en/services/">Compare services and prices</a>
+      </aside>
+    </div>
+  </section>
 </Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#inquiry');
+  const product = document.querySelector<HTMLSelectElement>('#product');
+  const notes = document.querySelector<HTMLTextAreaElement>('#notes');
+  const prompt = document.querySelector('#request-prompt');
+
+  if (form && product && notes && prompt) {
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('product');
+    if (requested && Array.from(product.options).some(option => option.value === requested)) {
+      product.value = requested;
+    }
+
+    const sight = params.get('sight');
+    const knownSights: string[] = JSON.parse(form.dataset.sights ?? '[]');
+    if (product.value === 'attractions' && sight && knownSights.includes(sight)) {
+      notes.value = `Interested in: ${sight}\n`;
+    }
+
+    const updatePrompt = () => {
+      prompt.textContent = product.selectedOptions[0]?.dataset.prompt ?? 'Share what you have in mind and your preferred dates.';
+    };
+
+    updatePrompt();
+    product.addEventListener('change', updatePrompt);
+    form.hidden = false;
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const serviceName = product.selectedOptions[0].text;
+      const body = [
+        'Hi CQ Buddy,',
+        '',
+        `Service: ${serviceName}`,
+        `Dates: ${String(fields.get('dates') ?? '').trim() || 'Flexible'}`,
+        `Travellers: ${fields.get('travellers') || 'To be confirmed'}`,
+        '',
+        String(fields.get('notes') ?? '').trim(),
+      ].join('\n');
+
+      const channel = (event.submitter as HTMLButtonElement | null)?.value;
+      if (channel === 'copy') {
+        const status = document.querySelector('#copy-status');
+        try {
+          await navigator.clipboard.writeText(body);
+          if (status) status.textContent = `Copied. Paste your inquiry into an email to ${form.dataset.email}.`;
+        } catch {
+          if (status) status.textContent = 'Copying is unavailable. Open an email draft or email us directly.';
+        }
+        return;
+      }
+
+      if (channel === 'whatsapp' && form.dataset.whatsapp) {
+        location.href = `${form.dataset.whatsapp}?text=${encodeURIComponent(body)}`;
+      } else {
+        const subject = encodeURIComponent(`CQ Buddy inquiry: ${serviceName}`);
+        location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${encodeURIComponent(body)}`;
+      }
+    });
+  }
+</script>

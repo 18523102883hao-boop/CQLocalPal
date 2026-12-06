@@ -1,23 +1,30 @@
-// ⚠️ 全局品牌与运营配置。上线前逐项替换 TODO 值；代码中所有页面均从此处取值。
 export const site = {
   name: 'CQ Buddy',
-  tagline: 'A real local, one message away.',
+  tagline: 'Trip planning and local help in Chongqing.',
   url: 'https://www.cqbuddy.com',
-  // TODO_CONFIG: 换成真实 WhatsApp Business 号码（国际格式，无 + 号）
-  whatsapp: '8615012345678',
-  supportEmail: 'hello@cqbuddy.com',
-  operatorLegalName: 'CQ Buddy (pending registered entity — TODO_CONFIG)',
-  supportHours: '08:00–24:00 (Beijing time)',
-  responsePromise: 'A real reply within 30 minutes',
-  deposit: { cny: 100 },
+  supportEmail: 'inquiry@cqbuddy.com',
+  whatsappName: 'cqbuddy',
+  supportHours: '09:00–22:00 (China time)',
+  responsePromise: 'Concierge support',
 };
+
+const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER?.trim();
+export const whatsappUrl = whatsappNumber && /^[1-9]\d{6,14}$/.test(whatsappNumber)
+  ? `https://wa.me/${whatsappNumber}`
+  : undefined;
+
+export function contactLink(message: string) {
+  return whatsappUrl
+    ? `${whatsappUrl}?text=${encodeURIComponent(message)}`
+    : `mailto:${site.supportEmail}?subject=${encodeURIComponent('CQ Buddy inquiry')}&body=${encodeURIComponent(message)}`;
+}
 
 export const publishedLocales = ['en'];
 export const allLocales = ['en', 'ms', 'ko', 'ja'];
 
 export const nav = [
-  { href: '/en/tours/concierge/', label: 'Local support' },
-  { href: '/en/tours/', label: 'Experiences' },
-  { href: '/en/hosts/', label: 'Meet your local' },
-  { href: '/en/guide/', label: 'Guides' },
+  { href: '/en/services/', label: 'Services' },
+  { href: '/en/tours/', label: 'Tours' },
+  { href: '/en/guide/', label: 'Free guides' },
+  { href: '/en/travel-kit/', label: 'Travel kit' },
 ];

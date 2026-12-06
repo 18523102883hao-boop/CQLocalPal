@@ -3,9 +3,9 @@ import Base from '../../../layouts/Base.astro';
 import TrustBar from '../../../components/TrustBar.astro';
 import Price from '../../../components/Price.astro';
 import CTASection from '../../../components/CTASection.astro';
-import { site } from '../../../config';
+import { contactLink } from '../../../config';
 
-const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Buddy! I want to join the Non-Spicy Food Walk (¥259/person). My date is around: ')}`;
+const inquiry = contactLink('Hi CQ Buddy! I want to join the Non-Spicy Food Walk (¥259/person). My date is around: ');
 ---
 <Base title="Non-Spicy Food Walk — ¥259/person | CQ Buddy" description="Two hours of Chongqing flavour without the chilli challenge: four tastings and a drink included, a local who translates and orders, and an allergy card in Chinese. ¥259/person.">
   <section>
@@ -17,7 +17,7 @@ const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Budd
       <p>
         <a class="btn btn-primary" href="/en/booking/?product=non-spicy-food-tour">Check the food walk for my group</a>
         &nbsp;
-        <a class="btn btn-secondary" href={wa} rel="noopener">Ask about your date</a>
+        <a class="btn btn-secondary" href={inquiry} rel="noopener">Ask about your date</a>
       </p>
       <p class="muted small">Proposed price, everything above included. Four tastings and one drink — anything extra you buy is at cost, and we never take commission.</p>
     </div>

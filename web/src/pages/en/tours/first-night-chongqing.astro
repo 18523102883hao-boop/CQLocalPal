@@ -3,9 +3,9 @@ import Base from '../../../layouts/Base.astro';
 import TrustBar from '../../../components/TrustBar.astro';
 import Price from '../../../components/Price.astro';
 import CTASection from '../../../components/CTASection.astro';
-import { site } from '../../../config';
+import { contactLink } from '../../../config';
 
-const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Buddy! I want to book the First Night in Chongqing (¥399/person). My arrival date is around: ')}`;
+const inquiry = contactLink('Hi CQ Buddy! I want to book the First Night in Chongqing (¥399/person). My arrival date is around: ');
 ---
 <Base title="First Night in Chongqing — ¥399/person | CQ Buddy" description="Land in Chongqing with a local by your side: airport meet, SIM & payment setup, check-in translated, first hotpot ordered for you. Fixed ¥399/person, no shopping stops, 30-minute refund guarantee.">
   <section>
@@ -17,7 +17,7 @@ const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Budd
       <p>
         <a class="btn btn-primary" href="/en/booking/?product=first-night">Ask about your first night</a>
         &nbsp;
-        <a class="btn btn-secondary" href={wa} rel="noopener">Ask a question on WhatsApp</a>
+        <a class="btn btn-secondary" href={inquiry} rel="noopener">Ask about your arrival</a>
       </p>
       <p class="muted small">Proposed price — we confirm the team, transport and total in writing before any payment. Not happy in the first 30 minutes on the ground? Full refund, no argument.</p>
     </div>

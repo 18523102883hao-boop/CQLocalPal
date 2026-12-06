@@ -27,6 +27,12 @@ jobs:
 
       - name: Build
         working-directory: web
+        env:
+          PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
+          PUBLIC_GUIDE_CHECKOUT_URL: ${{ vars.PUBLIC_GUIDE_CHECKOUT_URL }}
+          PUBLIC_GUIDE_TIKTOK_URL: ${{ vars.PUBLIC_GUIDE_TIKTOK_URL }}
+          PUBLIC_GUIDE_AMAZON_URL: ${{ vars.PUBLIC_GUIDE_AMAZON_URL }}
+          PUBLIC_GUIDE_ETSY_URL: ${{ vars.PUBLIC_GUIDE_ETSY_URL }}
         run: |
           npm ci
           npm run build

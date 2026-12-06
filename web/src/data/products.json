@@ -1,19 +1,4 @@
 {
-  "concierge": {
-    "id": "concierge",
-    "slug": "concierge",
-    "template": "service",
-    "status": "primary",
-    "name": "Local Concierge (Remote)",
-    "priceCny": 200,
-    "priceUnit": "per order · up to 4 travellers",
-    "duration": "72-hour trip window",
-    "partySize": "1–4 travellers",
-    "pickupType": "remote",
-    "shortPitch": "A real local on WhatsApp for your first 72 hours in Chongqing — SIM, payments, transport, translation, re-planning.",
-    "ctaLabel": "Request local support",
-    "depositNote": "¥100 deposit per order after we confirm scope and capacity; ¥100 balance. Confirmed in writing before any payment."
-  },
   "first-night": {
     "id": "first-night",
     "slug": "first-night-chongqing",

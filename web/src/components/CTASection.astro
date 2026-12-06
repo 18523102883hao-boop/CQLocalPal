@@ -5,8 +5,8 @@ interface Props {
   heading?: string;
   primary?: boolean;
 }
-const { sku = 'Local Concierge', heading = 'Still deciding? Ask a real local.', primary = false } = Astro.props;
-const text = encodeURIComponent(`Hi CQ Buddy! I'm interested in: ${sku}. My trip dates are around: `);
+const { heading = 'Still deciding? Ask a real local.', primary = false } = Astro.props;
+
 ---
 <section class="sand">
   <div class="container" style="text-align:center;">
@@ -15,9 +15,9 @@ const text = encodeURIComponent(`Hi CQ Buddy! I'm interested in: ${sku}. My trip
     <p>
       {primary
         ? <a class="btn btn-primary" href="/en/booking/?product=concierge">Request local support</a>
-        : <a class="btn btn-primary" href={`https://wa.me/${site.whatsapp}?text=${text}`} rel="noopener">Chat on WhatsApp</a>}
+        : <a class="btn btn-primary" href="/en/services/free-consultation/">Ask a local for free</a>}
       &nbsp;
-      <a class="btn btn-secondary" href="/en/booking/">Start a booking</a>
+      <a class="btn btn-secondary" href="/en/booking/">Send an inquiry</a>
     </p>
   </div>
 </section>

@@ -1,5 +1,5 @@
 ---
-import { site, nav } from '../config';
+import { site, nav, whatsappUrl } from '../config';
 import '../styles/global.css';
 
 interface Props {
@@ -22,7 +22,7 @@ const canonical = new URL(path, site.url).href;
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#173C32" />
+  <meta name="theme-color" content="#FFD353" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -56,7 +56,7 @@ const canonical = new URL(path, site.url).href;
           ))}
         </ul>
       </nav>
-      <a class="btn btn-primary header-cta" href="/en/tours/concierge/">Get local support</a>
+      <a class="btn btn-primary header-cta" href="/en/services/free-consultation/">Ask a local</a>
     </div>
   </header>
   <main id="main">
@@ -68,12 +68,13 @@ const canonical = new URL(path, site.url).href;
         <div>
           <h3>{site.name}</h3>
           <p class="small brand-tagline">{site.tagline}</p>
-          <p class="small brand-hours">{site.responsePromise}, <span class="nowrap">{site.supportHours}</span>.</p>
+          <p class="small brand-hours">Concierge · {site.supportHours}</p>
         </div>
         <div>
           <h3>Services</h3>
           <ul>
-            <li><a href="/en/tours/concierge/">Local Concierge · ¥200</a></li>
+            <li><a href="/en/services/">All services &amp; prices</a></li>
+            <li><a href="/en/services/concierge/">Local Concierge</a></li>
             <li><a href="/en/tours/first-night-chongqing/">First Night · ¥399</a></li>
             <li><a href="/en/tours/private/">Private Day · ¥1,600</a></li>
             <li><a href="/en/add-ons/non-spicy-food-tour/">Non-Spicy Food Walk · ¥259</a></li>
@@ -83,6 +84,8 @@ const canonical = new URL(path, site.url).href;
         <div>
           <h3>Trust</h3>
           <ul>
+            <li><a href="/en/partners/">Travel agency credentials</a></li>
+            <li><a href="/en/hosts/">Meet your local</a></li>
             <li><a href="/en/legal/no-shopping/">No-shopping promise</a></li>
             <li><a href="/en/legal/refunds/">Refunds &amp; 30-minute guarantee</a></li>
             <li><a href="/en/reviews/">Verified reviews</a></li>
@@ -93,19 +96,19 @@ const canonical = new URL(path, site.url).href;
         <div>
           <h3>Talk to a local</h3>
           <ul>
-            <li><a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a></li>
+            {whatsappUrl && <li><a href={whatsappUrl} rel="noopener">WhatsApp</a></li>}
             <li><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></li>
             <li><a href="/en/contact/">Contact &amp; backup channels</a></li>
             <li><a href="/en/faq/">FAQ</a></li>
           </ul>
         </div>
       </div>
-      <p class="legal-line">© 2026 {site.name} · Chongqing, China. Prices in CNY; USD/EUR shown as indicative reference only.</p>
+      <p class="legal-line">© 2026 {site.name} · Chongqing, China. Each service shows its quoted currency.</p>
     </div>
   </footer>
   <div class="cta-bar" role="complementary" aria-label="Quick actions">
-    <a class="btn btn-primary" href="/en/tours/concierge/">Get local support</a>
-    <a class="btn btn-secondary" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi CQ Buddy!')}`} rel="noopener">WhatsApp</a>
+    <a class="btn btn-primary" href="/en/services/">Services &amp; prices</a>
+    <a class="btn btn-secondary" href="/en/booking/">Send an inquiry</a>
   </div>
   <script>
     const toggle = document.querySelector('.menu-toggle');

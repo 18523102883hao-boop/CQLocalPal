@@ -86,7 +86,9 @@ self.addEventListener('fetch', (event) => {
   // 资料包文章页：已保存的完整包优先（离线可读），否则网络
   if (url.pathname.startsWith('/en/travel-kit/') && url.pathname !== '/en/travel-kit/') {
     event.respondWith(
-      fromAnyPack(req).then((hit) => hit || fetch(req).catch(() => offlinePage()))
+      req.cache === 'no-store'
+        ? fetch(req)
+        : fromAnyPack(req).then((hit) => hit || fetch(req).catch(() => offlinePage()))
     );
     return;
   }
