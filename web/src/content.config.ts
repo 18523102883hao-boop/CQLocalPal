@@ -1,5 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 // 攻略内容集合：全部为英文，存放于 src/content/guides/en/*.md
 // verifiedBy 用于标注本地核验人，保持"攻略真实可核验"的信任承诺

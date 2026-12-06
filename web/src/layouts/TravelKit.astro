@@ -46,11 +46,11 @@ const isKitIndex = path === '/en/travel-kit/' || path === '/en/travel-kit';
       <p class="small">Offline copies of public guides only — no orders, prices or personal data are stored here. <span style="opacity:0.75;">Online services (WhatsApp, booking) need an internet connection.</span></p>
     </div>
   </footer>
-  <script>
+  {!isKitIndex && <script>
     // Travel kit 首次进入即注册 SW（scope /en/）；营销页不注册，也不自动下载资料包
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/en/sw.js', { scope: '/en/' }).catch(() => {});
     }
-  </script>
+  </script>}
 </body>
 </html>

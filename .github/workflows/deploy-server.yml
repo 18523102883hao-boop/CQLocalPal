@@ -1,13 +1,16 @@
 name: Deploy to HK Server
 
-# 推送到 main 且涉及网站代码时，自动构建并部署到香港服务器
 on:
   push:
     branches: [main]
     paths:
       - 'web/**'
+      - 'ops/promote-release.sh'
       - '.github/workflows/deploy-server.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-server
@@ -15,17 +18,20 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: 43.161.232.24
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: '22.23.5'
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Build
+      - name: Type-check and build
         working-directory: web
         env:
           PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
@@ -35,32 +41,46 @@ jobs:
           PUBLIC_GUIDE_ETSY_URL: ${{ vars.PUBLIC_GUIDE_ETSY_URL }}
         run: |
           npm ci
+          npm run check
           npm run build
+          printf '%s run%s-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > dist/deployment-id.txt
 
-      - name: Install SSH key
+      - name: Upload and promote release
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H 43.161.232.24 >> ~/.ssh/known_hosts
+          set -euo pipefail
+          umask 077
+          : "${DEPLOY_SSH_KEY:?Missing DEPLOY_SSH_KEY}"
+          : "${DEPLOY_KNOWN_HOSTS:?Missing DEPLOY_KNOWN_HOSTS}"
+          identity_dir=$(mktemp -d)
+          trap 'rm -rf -- "$identity_dir"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$identity_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$identity_dir/known_hosts"
+          cat > "$identity_dir/config" <<CONFIG
+          Host cqbuddy-deploy
+              HostName $DEPLOY_HOST
+              User root
+              IdentityFile $identity_dir/key
+              IdentitiesOnly yes
+              UserKnownHostsFile $identity_dir/known_hosts
+              StrictHostKeyChecking yes
+              BatchMode yes
+              ConnectTimeout 15
+          CONFIG
+          release="run${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          main_sha=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "This commit is no longer the tip of main. Run the deployment from the current main branch." >&2
+            exit 1
+          fi
+          ssh -F "$identity_dir/config" cqbuddy-deploy "umask 022; mkdir -- /var/www/cqbuddy/releases/$release"
+          rsync -az -e "ssh -F $identity_dir/config" web/dist/ "cqbuddy-deploy:/var/www/cqbuddy/releases/$release/"
+          ssh -F "$identity_dir/config" cqbuddy-deploy bash -s -- "$release" "$GITHUB_SHA" < ops/promote-release.sh
 
-      - name: Upload new release
+      - name: Check deployment from GitHub runner
         run: |
-          ssh -i ~/.ssh/deploy_key -p 22 -o PasswordAuthentication=no root@43.161.232.24 "mkdir -p /var/www/cqbuddy/releases/run${{ github.run_id }}"
-          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key -p 22 -o PasswordAuthentication=no" web/dist/ root@43.161.232.24:/var/www/cqbuddy/releases/run${{ github.run_id }}/
-
-      - name: Switch live release
-        run: |
-          ssh -i ~/.ssh/deploy_key -p 22 -o PasswordAuthentication=no root@43.161.232.24 "
-            ln -sfn /var/www/cqbuddy/releases/run${{ github.run_id }} /var/www/cqbuddy/current &&
-            systemctl reload nginx &&
-            cd /var/www/cqbuddy/releases && ls -1t | tail -n +6 | xargs -r rm -rf &&
-            echo SWITCHED
-          "
-
-      - name: Health check
-        run: |
-          sleep 2
-          CODE=$(curl -fsS -o /dev/null -w '%{http_code}' https://www.cqbuddy.com/en/ || true)
-          echo "HTTP $CODE"
-          [ "$CODE" = "200" ] || exit 1
+          expected="$GITHUB_SHA run${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          actual=$(curl -fsS --retry 2 --max-time 15 https://www.cqbuddy.com/deployment-id.txt)
+          [[ "$actual" == "$expected" ]]

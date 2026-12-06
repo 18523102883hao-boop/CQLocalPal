@@ -259,8 +259,30 @@ const reviewedAt = guides.reduce<string>((acc, g) => (g.data.date.toISOString() 
         buttons({ save: navigator.onLine, update: false, retry: false, clear: false });
       }
 
-      // ---- 初始：取 latest.json + 清单 ----
+      async function prepareOffline() {
+        if (!navigator.onLine && navigator.serviceWorker.controller) return;
+        await navigator.serviceWorker.register('/en/sw.js', { scope: '/en/' });
+        let timer;
+        try {
+          await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, reject) => { timer = setTimeout(reject, 12000); }),
+          ]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // ---- 初始：确认离线功能可用，再取清单 ----
       async function init() {
+        try {
+          await prepareOffline();
+        } catch {
+          buttons({ save: false, update: false, retry: navigator.onLine, clear: false });
+          els.status.textContent = "Offline mode couldn't start.";
+          els.detail.textContent = 'Reconnect and try again before relying on the kit offline.';
+          return;
+        }
         try {
           const latest = await (await fetch('/offline-pack/en/latest.json', { cache: 'no-store' })).json();
           manifest = await (await fetch(`/offline-pack/en/${latest.version}.json`, { cache: 'no-store' })).json();
@@ -273,16 +295,7 @@ const reviewedAt = guides.reduce<string>((acc, g) => (g.data.date.toISOString() 
       els.retry.addEventListener('click', init);
       els.clear.addEventListener('click', () => { if (confirm('Remove the saved kit from this device?')) doClear(); });
 
-      // ---- Service Worker 注册：静默自动更新，不弹提示条 ----
-      async function registerSW() {
-        try {
-          await navigator.serviceWorker.register('/en/sw.js', { scope: '/en/' });
-        } catch { /* 无SW环境：普通网页继续 */ }
-      }
-
       init();
-      if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') registerSW();
-      else if ('serviceWorker' in navigator) registerSW(); // 本地开发也注册便于测试
     })();
   </script>
 </TravelKit>

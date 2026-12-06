@@ -15,6 +15,7 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/travel-kit/') &&
         !page.includes('/offline/') &&
+        !page.includes('/booking/') &&
         !page.includes('/ms/') &&
         !page.includes('/ko/') &&
         !page.includes('/ja/'),
