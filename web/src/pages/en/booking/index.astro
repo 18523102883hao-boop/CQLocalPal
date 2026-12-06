@@ -40,6 +40,10 @@ import { attractions, legacyRequests, serviceGroups, services } from '../../../d
             <button type="submit" class="btn btn-secondary" value="copy">Copy inquiry</button>
             {whatsappUrl && <button type="submit" class="btn btn-secondary" value="whatsapp">Continue in WhatsApp</button>}
           </div>
+          <div id="manual-draft" hidden>
+            <label for="draft-text">Your inquiry · select and copy</label>
+            <textarea id="draft-text" rows="7" readonly></textarea>
+          </div>
           <p id="copy-status" role="status"></p>
           <p class="small muted">Review your draft and send it from your own app.</p>
         </form>
@@ -97,13 +101,22 @@ import { attractions, legacyRequests, serviceGroups, services } from '../../../d
       ].join('\n');
 
       const channel = (event.submitter as HTMLButtonElement | null)?.value;
+      const status = document.querySelector('#copy-status');
+      const manual = document.querySelector<HTMLElement>('#manual-draft');
+      if (manual) manual.hidden = true;
       if (channel === 'copy') {
-        const status = document.querySelector('#copy-status');
         try {
           await navigator.clipboard.writeText(body);
           if (status) status.textContent = `Copied. Paste your inquiry into an email to ${form.dataset.email}.`;
         } catch {
-          if (status) status.textContent = 'Copying is unavailable. Open an email draft or email us directly.';
+          const draft = document.querySelector<HTMLTextAreaElement>('#draft-text');
+          if (manual && draft) {
+            manual.hidden = false;
+            draft.value = body;
+            draft.focus();
+            draft.select();
+          }
+          if (status) status.textContent = `Copy the selected text and email it to ${form.dataset.email}.`;
         }
         return;
       }
@@ -111,6 +124,7 @@ import { attractions, legacyRequests, serviceGroups, services } from '../../../d
       if (channel === 'whatsapp' && form.dataset.whatsapp) {
         location.href = `${form.dataset.whatsapp}?text=${encodeURIComponent(body)}`;
       } else {
+        if (status) status.textContent = 'Send your message from your email app. If it did not open, choose Copy inquiry to use webmail.';
         const subject = encodeURIComponent(`CQ Buddy inquiry: ${serviceName}`);
         location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${encodeURIComponent(body)}`;
       }
