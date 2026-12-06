@@ -13,7 +13,11 @@ expected="$commit $release_id"
 marker=/deployment-id.txt
 current="$base/current"
 previous="$base/previous"
-web_paths=(/en/ /en/services/ /en/booking/ /en/travel-kit/ /en/sw.js /manifest.webmanifest /offline-pack/en/latest.json)
+web_paths=(
+    /en/ /en/services/ /en/booking/ /en/travel-kit/ /en/sw.js /manifest.webmanifest /offline-pack/en/latest.json
+    /zh/ /zh/services/ /zh/booking/
+    /zh/services/chongqing-city-one-day/ /zh/services/chongqing-wulong-two-days/
+)
 
 exec 9>"$base/.deploy.lock"
 flock -w 45 9
@@ -23,8 +27,10 @@ old_previous=$(readlink "$previous" || true)
 [[ -L $current && $old == "$base/releases/"* && -d $old ]]
 [[ -d $release && ! -L $release && $old != "$release" ]]
 [[ $(cat "$release$marker") == "$expected" ]]
-for file in en/index.html en/services/index.html en/booking/index.html en/travel-kit/index.html en/sw.js manifest.webmanifest offline-pack/en/latest.json; do
-    [[ -s $release/$file ]]
+for path in "${web_paths[@]}"; do
+    file=$release$path
+    if [[ $path == */ ]]; then file+=index.html; fi
+    [[ -f $file && -s $file ]]
 done
 
 replace_link() {

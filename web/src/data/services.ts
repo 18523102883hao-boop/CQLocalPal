@@ -109,7 +109,7 @@ export const itineraryDays = [
   {
     title: 'Chongqing city highlights',
     stops: [
-      ['Morning', 'Ciqikou Ancient Town', 'Walk riverside lanes, browse snack stalls and pass traditional teahouses.'],
+      ['Morning', 'Ciqikou Ancient Town', 'Walk stone-paved lanes by the Jialing River, browse local snack stalls and pass traditional teahouses.'],
       ['Morning', 'Liziba Viewing Platform', 'Watch the Line 2 train pass through a building from the designated viewing area.'],
       ['Afternoon', 'Yangtze River Cableway', 'Cross the river for a view of the city from above.'],
       ['Afternoon', 'Jiefangbei', 'See the central monument and explore the surrounding pedestrian streets.'],
@@ -119,7 +119,7 @@ export const itineraryDays = [
   {
     title: 'Wulong karst and mountain landscapes',
     stops: [
-      ['Morning', 'Three Natural Bridges', 'Walk beneath giant limestone arches through the Wulong karst landscape.'],
+      ['Morning', 'Three Natural Bridges', 'Travel out to Wulong, then walk through the limestone valley to see the natural arches and Tianfu Post House.'],
       ['Afternoon', 'Fairy Mountain', 'See highland meadows and forest before returning to central Chongqing.'],
     ],
   },

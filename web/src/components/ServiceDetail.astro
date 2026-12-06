@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import TourPhotos from './TourPhotos.astro';
+import { site } from '../config';
+import { attractions, guideShops, itineraryDays } from '../data/services';
+import { getAttractions, getServices, itineraryDaysZh } from '../data/services-zh';
+import { pretripFaq, pretripFaqZh } from '../data/pretrip-faq';
+interface Props { slug: string; locale: 'en' | 'zh'; }
+const { slug, locale } = Astro.props;
+const zh = locale === 'zh';
+const services = getServices(locale);
+const service = services.find(item => item.slug === slug);
+if (!service) throw new Error(`Unknown service: ${slug}`);
+const localDays = zh ? itineraryDaysZh : itineraryDays;
+const days = slug === 'chongqing-city-one-day' ? localDays.slice(0, 1)
+  : slug === 'chongqing-wulong-two-days' ? localDays : [];
+const shops = guideShops.filter(shop => shop.href);
+const checkout = slug === '72-hour-guide' ? guideShops[0].href : undefined;
+const related = services.filter(other => other.group === service.group && other.slug !== slug);
+const requestUrl = `/${locale}/booking/?product=${slug}`;
+const cover = days.length > 0 ? undefined : service.cover;
+---
+<Base title={`${service.name} | CQ Buddy`} description={service.intro}>
+  <section class="yellow-band">
+    <div class:list={['container', { 'service-detail-hero': cover }]}>
+      <div>
+        <p class="service-crumb"><a href={`/${locale}/services/`}>{zh ? '全部服务' : 'All services'}</a> <span aria-hidden="true">/</span> {service.partner ? (zh ? '合作方提供' : 'Partner-operated') : 'CQ Buddy'}</p>
+        <h1>{service.name}</h1>
+        {service.slug === '72-hour-guide' && <p class="small guide-list-price">{zh ? '标价' : 'List price'} <s>US$9.90</s></p>}
+        <p class="service-price service-price-large">{service.price}</p>
+        <p class="catalog-lead">{service.intro}</p>
+        {service.slug === 'on-site-assistance' && (
+          <aside class="emergency-note">
+            <strong>{zh ? '遇到人身危险，请先联系公共紧急服务。' : 'If anyone is in immediate danger, call first.'}</strong>
+            <div><a href="tel:110">{zh ? '110 报警' : '110 Police'}</a> · <a href="tel:119">{zh ? '119 消防' : '119 Fire'}</a> · <a href="tel:120">{zh ? '120 急救' : '120 Ambulance'}</a></div>
+            <a class="small" href="https://english.www.gov.cn/services/liveinchina/202008/04/content_WS5f29094bc6d029c1c2637342.html">{zh ? '官方紧急联络方式（英文）' : 'Official emergency contacts'}</a>
+          </aside>
+        )}
+        <div class="action-row">
+          {checkout && <a class="btn btn-primary" href={checkout}>{zh ? '购买 US$1.99 攻略' : 'Buy the US$1.99 guide'}</a>}
+          <a class={checkout ? 'btn btn-secondary' : 'btn btn-primary'} href={requestUrl}>{checkout ? (zh ? '咨询攻略' : 'Ask about the guide') : service.action}</a>
+          {days.length > 0 && <a class="btn btn-secondary" href="#itinerary">{zh ? '查看行程与实景图' : 'See itinerary and photos'}</a>}
+        </div>
+      </div>
+      {cover && <img class="service-cover" src={`/images/covers/${cover}.webp`} alt="" width="680" height="850" decoding="async" fetchpriority="high" />}
+    </div>
+  </section>
+  <section class="catalog-section">
+    <div class="container service-terms">
+      <div>
+        <h2>{zh ? '服务说明' : 'What to expect'}</h2>
+        <ul class="service-details">{service.details.map(detail => <li>{detail}</li>)}</ul>
+        {service.partner && <p><a href={`/${locale}/partners/`}>{zh ? '查看旅行社资质' : 'View travel agency credentials'}</a>{zh ? '。具体履约方以书面报价为准。' : '. Your quote identifies the operator responsible for your service.'}</p>}
+        {service.slug === 'free-consultation' && <p>{zh ? 'WhatsApp 名称' : 'WhatsApp name'}: {site.whatsappName}. <a href={`mailto:${site.supportEmail}`}>{zh ? '发邮件至' : 'Email'} {site.supportEmail}</a>.</p>}
+        {service.slug === 'on-site-assistance' && <p>{zh ? '工作人员提供实务协助与翻译。需要警方、消防或急救时请拨打对应公共紧急电话。' : 'Our team provides practical support and interpretation. Call the appropriate public emergency service for a police, fire or medical response.'} <a href="/images/covers/emergency-numbers.webp" download>{zh ? '保存紧急号码卡片' : 'Save the emergency numbers card'}</a>.</p>}
+        {service.slug === '72-hour-guide' && shops.length > 0 && (
+          <div>
+            <h3>{zh ? '购买平台' : 'Where to buy'}</h3>
+            <ul>{shops.map(shop => <li><a href={shop.href}>{shop.label}</a></li>)}</ul>
+          </div>
+        )}
+        {service.slug === '72-hour-guide' && <p>{zh ? '免费离线资料：' : 'For free offline essentials, open the '}<a href="/en/travel-kit/">{zh ? '重庆离线攻略（英文）' : 'Chongqing Travel Kit'}</a></p>}
+      </div>
+      <aside class="service-card">
+        <h3>{zh ? '询单请提供' : 'What to send us'}</h3>
+        <p>{service.prompt}</p>
+        <a class="service-more" href={requestUrl}>{zh ? '开始询单' : 'Start your request'} <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </section>
+  {days.length > 0 && (
+    <section id="itinerary" class="catalog-section catalog-alt">
+      <div class="container">
+        <h2>{zh ? '行程安排' : 'Your itinerary'}</h2>
+        <p>{zh ? '停留时间和酒店安排以书面报价为准。' : 'Stop times and any hotel arrangements are confirmed in your quote.'}</p>
+        {slug === 'chongqing-wulong-two-days' && <p>{zh
+          ? '市区夜游后回酒店休息，次日早餐后出发。武隆游览结束后返回重庆市区。请在报价中确认住宿晚数、早餐及其他餐食。'
+          : 'Return to your hotel after the city night tour and leave for Wulong after breakfast the next morning. Return to central Chongqing after Wulong. Confirm the number of hotel nights, breakfast and other meals in your quote.'}</p>}
+        <TourPhotos {slug} {locale} />
+        <div class="service-grid itinerary-grid">
+          {days.map((day, index) => (
+            <article class="service-card">
+              <p class="service-provider">{zh ? `第 ${index + 1} 天` : `Day ${index + 1}`}</p>
+              <h3>{day.title}</h3>
+              <ol class="timeline">
+                {day.stops.map(([time, name, detail]) => (
+                  <li><span>{time}</span><strong>{name}</strong><p>{detail}</p></li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  {service.slug === 'attractions' && (
+    <section class="catalog-section catalog-alt">
+      <div class="container">
+        <h2>{zh ? '哪些景点适合你的行程？' : 'Which sights fit your trip?'}</h2>
+        <div class="service-grid">
+          {getAttractions(locale).map(([name, kind, highlights, watch], index) => (
+            <article class="service-card">
+              <p class="service-provider">{kind}</p>
+              <h3>{name}</h3>
+              <p>{highlights}</p>
+              <p><strong>{zh ? '游玩提示：' : 'Plan for:'}</strong> {watch}</p>
+              <a class="service-more" href={`/${locale}/booking/?product=attractions&sight=${encodeURIComponent(attractions[index][0])}`}>{zh ? `咨询${name}` : `Ask about ${name}`}</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  {service.slug === 'free-consultation' && (
+    <section class="catalog-section catalog-alt">
+      <div class="container readable">
+        <h2>{zh ? '重庆行前常见问题' : 'Frequently asked before a Chongqing trip'}</h2>
+        {(zh ? pretripFaqZh : pretripFaq).map(({ question, answer, href }) => (
+          <details><summary>{question}</summary><p>{answer}{href && <> <a href={href}>{zh ? '国家移民管理局指引（英文）' : 'National Immigration Administration guidance'}</a></>}</p></details>
+        ))}
+      </div>
+    </section>
+  )}
+  {related.length > 0 && (
+    <section class="catalog-section">
+      <div class="container">
+        <h2>{zh ? '相关服务' : 'Related services'}</h2>
+        <ul class="related-services">{related.map(other => <li><a href={`/${locale}/services/${other.slug}/`}>{other.name} <span>· {other.price}</span></a></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

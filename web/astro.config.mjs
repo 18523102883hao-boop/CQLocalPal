@@ -5,7 +5,7 @@ export default defineConfig({
   site: 'https://www.cqbuddy.com',
   output: 'static',
   i18n: {
-    locales: ['en', 'ms', 'ko', 'ja'],
+    locales: ['en', 'zh', 'ms', 'ko', 'ja'],
     defaultLocale: 'en',
     routing: { prefixDefaultLocale: true },
   },

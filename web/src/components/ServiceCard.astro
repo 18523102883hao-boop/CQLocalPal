@@ -1,13 +1,16 @@
 ---
 interface Props {
+  locale?: 'en' | 'zh';
   service: { slug: string; name: string; intro: string; price: string; partner?: boolean };
 }
-const {service} = Astro.props;
+const { service, locale = 'en' } = Astro.props;
+const zh = locale === 'zh';
+const href = `/${locale}/services/${service.slug}/`;
 ---
 <article class="service-card">
-  {service.partner && <p class="service-provider">Partner-operated</p>}
+  {service.partner && <p class="service-provider">{zh ? '合作方提供' : 'Partner-operated'}</p>}
   <p class="service-price">{service.price}</p>
-  <h3><a href={`/en/services/${service.slug}/`}>{service.name}</a></h3>
+  <h3><a href={href}>{service.name}</a></h3>
   <p>{service.intro}</p>
-  <a class="service-more" href={`/en/services/${service.slug}/`} aria-label={`View ${service.name}`}>View details <span aria-hidden="true">↗</span></a>
+  <a class="service-more" href={href} aria-label={zh ? `查看${service.name}` : `View ${service.name}`}>{zh ? '查看详情' : 'View details'} <span aria-hidden="true">↗</span></a>
 </article>

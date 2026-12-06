@@ -108,6 +108,7 @@ header.site .container { display: flex; align-items: center; justify-content: sp
 nav.main ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
 nav.main a { text-decoration: none; font-weight: 600; }
 nav.main a[aria-current="page"] { color: var(--clay); }
+.locale-switch { min-height: 44px; display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap; font-size: .93rem; font-weight: 650; }
 .menu-toggle { display: none; background: none; border: 2px solid var(--ink); border-radius: var(--radius); padding: 0.45rem 0.7rem; font: inherit; font-weight: 600; color: var(--ink); }
 footer.site { background: var(--ink); color: var(--paper); padding: 3rem 0 6rem; margin-top: 3rem; }
 footer.site a { color: var(--paper); }
@@ -131,7 +132,8 @@ footer.site .brand-hours { margin: 0; color: color-mix(in srgb, var(--paper) 75%
 .cta-bar .btn { flex: 1; min-height: 44px; font-size: 0.95rem; padding: 0.5rem 0.8rem; }
 
 @media (max-width: 720px) {
-  .menu-toggle { display: inline-flex; }
+  header.site .container { gap: .65rem; }
+  .menu-toggle { display: inline-flex; min-height: 44px; }
   nav.main { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--paper); border-bottom: 1px solid var(--sand); }
   nav.main.open { display: block; }
   nav.main ul { flex-direction: column; padding: 1rem 1.25rem 1.5rem; gap: 0.9rem; }

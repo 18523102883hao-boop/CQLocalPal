@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, whatsappUrl } from '../config';
+import { attractions, legacyRequests, serviceGroups, services } from '../data/services';
+import { getAttractions, getServiceGroups, getServices } from '../data/services-zh';
+
+interface Props {
+  locale: 'en' | 'zh';
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const catalog = zh ? getServices('zh') : services;
+const groups = zh ? getServiceGroups('zh') : serviceGroups;
+const localizedSights = zh ? getAttractions('zh') : attractions;
+const sightNames = Object.fromEntries(attractions.map(([name], i) => [name, localizedSights[i]?.[0] ?? name]));
+const legacyNames: Record<string, string> = {
+  'first-night': '重庆初到第一晚',
+  'first-night-family': '重庆初到第一晚 · 亲子慢游',
+  private: '当地人陪同私享一日游',
+  'non-spicy-food-tour': '重庆不辣美食漫步',
+};
+
+const copy = zh ? {
+  title: '提交旅行咨询',
+  description: '咨询重庆行程或旅行服务。我们会以书面形式确认价格、档期、服务方和预订条款。',
+  lead: '选择服务并分享出行计划。我们会以书面形式确认档期、最终报价和付款方式。',
+  service: '想咨询哪项服务？',
+  other: '其他体验',
+  dates: '出行日期',
+  travellers: '出行人数',
+  optional: '（选填）',
+  dateExample: '例如：1 月 12 日至 15 日',
+  notes: '你需要哪些帮助？',
+  privacyHint: '请勿填写付款信息、护照号码或医疗记录。',
+  email: '打开邮件草稿',
+  copy: '复制咨询内容',
+  whatsapp: '通过 WhatsApp 继续',
+  draft: '咨询草稿 · 选中后复制',
+  send: '请检查草稿，再通过你自己的应用发送。',
+  direct: '也可以直接发邮件：',
+  privacy: '我们如何处理你的信息（英文）',
+  next: '接下来会怎样？',
+  quote: '付费服务的书面报价会注明包含项目、实际服务方和取消条款。',
+  account: 'WhatsApp 名称：',
+  catalog: '查看服务和价格',
+} : {
+  title: 'Send a travel inquiry',
+  description: 'Ask about a Chongqing trip or service. We confirm price, availability, provider and terms in writing.',
+  lead: 'Choose a service and share your plans. We’ll confirm availability, final price and payment details in writing.',
+  service: 'Which service?',
+  other: 'Other experiences',
+  dates: 'Trip dates',
+  travellers: 'Travellers',
+  optional: '(optional)',
+  dateExample: 'e.g. 12–15 January',
+  notes: 'How can we help?',
+  privacyHint: 'Leave out payment details, passport numbers and medical records.',
+  email: 'Open email draft',
+  copy: 'Copy inquiry',
+  whatsapp: 'Continue in WhatsApp',
+  draft: 'Your inquiry · select and copy',
+  send: 'Review your draft and send it from your own app.',
+  direct: 'Prefer to write directly?',
+  privacy: 'How we handle your information',
+  next: 'What happens next',
+  quote: 'For paid services, the written quote includes what’s covered, who operates your booking and the cancellation terms.',
+  account: 'WhatsApp name:',
+  catalog: 'Compare services and prices',
+};
+---
+<Base title={`${copy.title} | CQ Buddy`} description={copy.description} noindex>
+  <section class="yellow-band">
+    <div class="container">
+      <h1>{copy.title}</h1>
+      <p class="catalog-lead">{copy.lead}</p>
+    </div>
+  </section>
+  <section class="catalog-section">
+    <div class="container service-terms">
+      <div>
+        <form class="booking inquiry-form" id="inquiry" data-locale={locale} data-email={site.supportEmail} data-whatsapp={whatsappUrl} data-sights={JSON.stringify(sightNames)} hidden>
+          <label for="product">{copy.service}</label>
+          <select id="product" name="product" required>
+            {groups.map(group => (
+              <optgroup label={group.title}>
+                {catalog.filter(service => service.group === group.id).map(service => (
+                  <option value={service.slug} data-prompt={service.prompt} selected={service.slug === 'free-consultation'}>{service.name}</option>
+                ))}
+              </optgroup>
+            ))}
+            <optgroup label={copy.other}>
+              {legacyRequests.map(service => <option value={service.slug}>{zh ? legacyNames[service.slug] ?? service.name : service.name}</option>)}
+            </optgroup>
+          </select>
+          <div class="form-pair">
+            <div><label for="dates">{copy.dates} <span class="muted">{copy.optional}</span></label><input id="dates" name="dates" maxlength="90" placeholder={copy.dateExample} /></div>
+            <div><label for="travellers">{copy.travellers} <span class="muted">{copy.optional}</span></label><input id="travellers" name="travellers" type="number" min="1" max="999" inputmode="numeric" /></div>
+          </div>
+          <label for="notes">{copy.notes}</label>
+          <p class="hint" id="request-prompt"></p>
+          <textarea id="notes" name="notes" rows="5" maxlength="600" aria-describedby="request-prompt"></textarea>
+          <p class="hint">{copy.privacyHint}</p>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" value="email">{copy.email}</button>
+            <button type="submit" class="btn btn-secondary" value="copy">{copy.copy}</button>
+            {whatsappUrl && <button type="submit" class="btn btn-secondary" value="whatsapp">{copy.whatsapp}</button>}
+          </div>
+          <div id="manual-draft" hidden>
+            <label for="draft-text">{copy.draft}</label>
+            <textarea id="draft-text" rows="7" readonly></textarea>
+          </div>
+          <p id="copy-status" role="status"></p>
+          <p class="small muted">{copy.send}</p>
+        </form>
+        <p>{copy.direct} <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+        <p class="small"><a href="/en/legal/privacy/" hreflang={zh ? 'en' : undefined}>{copy.privacy}</a></p>
+      </div>
+      <aside class="service-card">
+        <h2>{copy.next}</h2>
+        <p>{copy.quote}</p>
+        <p>{copy.account} <strong>{site.whatsappName}</strong></p>
+        <a href={`/${locale}/services/`}>{copy.catalog}</a>
+      </aside>
+    </div>
+  </section>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#inquiry');
+  const product = document.querySelector<HTMLSelectElement>('#product');
+  const notes = document.querySelector<HTMLTextAreaElement>('#notes');
+  const prompt = document.querySelector('#request-prompt');
+
+  if (form && product && notes && prompt) {
+    const zh = form.dataset.locale === 'zh';
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('product');
+    if (requested && Array.from(product.options).some(option => option.value === requested)) {
+      product.value = requested;
+    }
+
+    const sight = params.get('sight');
+    const knownSights: Record<string, string> = JSON.parse(form.dataset.sights ?? '{}');
+    if (product.value === 'attractions' && sight && Object.hasOwn(knownSights, sight)) {
+      notes.value = zh ? `感兴趣的景点：${knownSights[sight]}\n` : `Interested in: ${knownSights[sight]}\n`;
+    }
+
+    const updatePrompt = () => {
+      prompt.textContent = product.selectedOptions[0]?.dataset.prompt ?? (
+        zh ? '请告诉我们你的计划和预计出行日期。' : 'Share what you have in mind and your preferred dates.'
+      );
+    };
+
+    updatePrompt();
+    product.addEventListener('change', updatePrompt);
+    form.hidden = false;
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const serviceName = product.selectedOptions[0].text;
+      const dates = String(fields.get('dates') ?? '').trim();
+      const travellers = fields.get('travellers');
+      const body = [
+        zh ? 'CQ Buddy，你好！' : 'Hi CQ Buddy,',
+        '',
+        zh ? `服务：${serviceName}` : `Service: ${serviceName}`,
+        zh ? `日期：${dates || '可灵活安排'}` : `Dates: ${dates || 'Flexible'}`,
+        zh ? `人数：${travellers || '待确认'}` : `Travellers: ${travellers || 'To be confirmed'}`,
+        '',
+        String(fields.get('notes') ?? '').trim(),
+      ].join('\n');
+
+      const channel = (event.submitter as HTMLButtonElement | null)?.value;
+      const status = document.querySelector('#copy-status');
+      const manual = document.querySelector<HTMLElement>('#manual-draft');
+      if (manual) manual.hidden = true;
+      if (channel === 'copy') {
+        try {
+          await navigator.clipboard.writeText(body);
+          if (status) status.textContent = zh
+            ? `已复制。请粘贴至邮件并发送给 ${form.dataset.email}。`
+            : `Copied. Paste your inquiry into an email to ${form.dataset.email}.`;
+        } catch {
+          const draft = document.querySelector<HTMLTextAreaElement>('#draft-text');
+          if (manual && draft) {
+            manual.hidden = false;
+            draft.value = body;
+            draft.focus();
+            draft.select();
+          }
+          if (status) status.textContent = zh
+            ? `请复制已选中的文字，并发送到 ${form.dataset.email}。`
+            : `Copy the selected text and email it to ${form.dataset.email}.`;
+        }
+        return;
+      }
+
+      if (channel === 'whatsapp' && form.dataset.whatsapp) {
+        location.href = `${form.dataset.whatsapp}?text=${encodeURIComponent(body)}`;
+      } else {
+        if (status) status.textContent = zh
+          ? '请在邮件应用中发送。如果应用没有打开，可点“复制咨询内容”，粘贴到网页版邮箱发送。'
+          : 'Send your message from your email app. If it did not open, choose Copy inquiry to use webmail.';
+        const subject = encodeURIComponent(zh ? `CQ Buddy 旅行咨询：${serviceName}` : `CQ Buddy inquiry: ${serviceName}`);
+        location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${encodeURIComponent(body)}`;
+      }
+    });
+  }
+</script>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import ServiceCard from './ServiceCard.astro';
+import { getServices, getServiceGroups } from '../data/services-zh';
+interface Props { locale: 'en' | 'zh'; }
+const { locale } = Astro.props;
+const services = getServices(locale);
+const serviceGroups = getServiceGroups(locale);
+const zh = locale === 'zh';
+---
+<Base title={zh ? '重庆旅行服务与价格 | CQ Buddy' : 'Chongqing Travel Services & Prices | CQ Buddy'} description={zh ? '比较重庆旅行攻略、免费咨询、本地管家、旅游路线、门票、包车与住宿。' : 'Compare our Chongqing travel guide, free trip advice, local concierge, tours, tickets, drivers and hotels.'}>
+  <section class="yellow-band">
+    <div class="container">
+      <h1>{zh ? '重庆旅行服务' : 'Chongqing travel services'}</h1>
+      <p class="catalog-lead">{zh ? '了解行前攻略、本地协助、旅游路线、机场接送和住宿。' : 'Plan your first day, get help from a local or arrange a tour, airport pickup and stay.'}</p>
+      <nav class="catalog-jump" aria-label={zh ? '服务分类' : 'Service categories'}>
+        {serviceGroups.map(group => <a href={`#${group.id}`}>{group.title}</a>)}
+      </nav>
+    </div>
+  </section>
+  {serviceGroups.map(group => (
+    <section class="catalog-section" id={group.id} aria-labelledby={`heading-${group.id}`}>
+      <div class="container">
+        <h2 id={`heading-${group.id}`}>{group.title}</h2>
+        <p>{group.description}</p>
+        <div class="service-grid">
+          {services.filter(service => service.group === group.id).map(service => <ServiceCard {service} {locale} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="yellow-band">
+    <div class="container">
+      <h2>{zh ? '如何预订' : 'How to book'}</h2>
+      <p>{zh ? '发送出行日期和需求。我们会书面确认余位、服务范围、价格及付款条款。合作项目的报价会列明实际服务和收款方。' : <>Send your dates and what you need. We’ll confirm availability, what’s included, the exact price and payment terms in writing. For a partner service, the quote identifies the operator and who takes payment.</>}</p>
+      <div class="action-row">
+        <a class="btn btn-primary" href={`/${locale}/booking/`}>{zh ? '发送询单' : 'Send an inquiry'}</a>
+        <a class="btn btn-secondary" href={`/${locale}/partners/`}>{zh ? '旅行社资质' : 'Travel agency credentials'}</a>
+      </div>
+    </div>
+  </section>
+</Base>

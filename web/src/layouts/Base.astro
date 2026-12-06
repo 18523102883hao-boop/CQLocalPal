@@ -1,6 +1,7 @@
 ---
 import { site, nav, whatsappUrl } from '../config';
 import '../styles/global.css';
+import { languageLinks } from '../i18n/routes';
 
 interface Props {
   title: string;
@@ -11,10 +12,18 @@ interface Props {
 const { title, description, pageType = 'page', noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, site.url).href;
+const { zh, paired, english, chinese } = languageLinks(path);
+const prefix = zh ? '/zh' : '/en';
+const menu = zh ? [
+  { href: '/zh/services/', label: '服务与价格' },
+  { href: '/zh/tours/', label: '重庆行程' },
+  { href: '/zh/contact/', label: '联系我们' },
+  { href: '/en/travel-kit/', label: '离线攻略（英文）' },
+] : nav;
 const normalizedPath = path.replace(/\/$/, '');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={zh ? 'zh-Hans' : 'en'}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,9 +31,12 @@ const normalizedPath = path.replace(/\/$/, '');
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex,follow" />}
   <link rel="canonical" href={canonical} />
+  {paired && <link rel="alternate" hreflang="en" href={new URL(english, site.url)} />}
+  {paired && <link rel="alternate" hreflang="zh-Hans" href={new URL(chinese, site.url)} />}
+  {paired && <link rel="alternate" hreflang="x-default" href={new URL(english, site.url)} />}
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
+  {!zh && <link rel="manifest" href="/manifest.webmanifest" />}
   <meta name="theme-color" content="#FFD353" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -48,19 +60,20 @@ const normalizedPath = path.replace(/\/$/, '');
   })} />
 </head>
 <body data-page-type={pageType}>
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">{zh ? '跳到正文' : 'Skip to content'}</a>
   <header class="site">
     <div class="container">
-      <a class="logo" href="/en/">{site.name}</a>
-      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
-      <nav class="main" id="main-nav" aria-label="Main">
+      <a class="logo" href={`${prefix}/`}>{site.name}</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">{zh ? '菜单' : 'Menu'}</button>
+      <nav class="main" id="main-nav" aria-label={zh ? '主导航' : 'Main'}>
         <ul>
-          {nav.map((item) => (
+          {menu.map((item) => (
             <li><a href={item.href} aria-current={normalizedPath === item.href.replace(/\/$/, '') ? 'page' : undefined}>{item.label}</a></li>
           ))}
         </ul>
       </nav>
-      <a class="btn btn-primary header-cta" href="/en/services/free-consultation/">Ask a local</a>
+      <a class="locale-switch" href={zh ? english : chinese} lang={zh ? 'en' : 'zh-Hans'} hreflang={zh ? 'en' : 'zh-Hans'} data-booking-switch={normalizedPath.endsWith('/booking') ? 'true' : undefined}>{zh ? 'English' : paired ? '简体中文' : '中文首页'}</a>
+      <a class="btn btn-primary header-cta" href={`${prefix}/services/free-consultation/`}>{zh ? '免费咨询' : 'Ask a local'}</a>
     </div>
   </header>
   <main id="main">
@@ -68,7 +81,20 @@ const normalizedPath = path.replace(/\/$/, '');
   </main>
   <footer class="site">
     <div class="container">
-      <div class="cols">
+      {zh ? <div class="cols">
+        <div><h3>{site.name}</h3><p class="small brand-tagline">重庆旅行规划与本地协助。</p><p class="small brand-hours">管家服务 · 北京时间 09:00–22:00</p></div>
+        <div><h3>旅行服务</h3><ul>
+          <li><a href="/zh/services/">全部服务与价格</a></li>
+          <li><a href="/zh/tours/">一日游与二日游</a></li>
+          <li><a href="/zh/partners/">旅行社资质</a></li>
+          <li><a href="/en/travel-kit/">离线攻略（英文）</a></li>
+        </ul></div>
+        <div><h3>联系我们</h3><ul>
+          <li><a href="/zh/contact/">联系渠道</a></li>
+          <li><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></li>
+          <li><a href="/en/legal/terms/">服务条款（英文）</a> · <a href="/en/legal/privacy/">隐私政策（英文）</a></li>
+        </ul></div>
+      </div> : <div class="cols">
         <div>
           <h3>{site.name}</h3>
           <p class="small brand-tagline">{site.tagline}</p>
@@ -107,14 +133,44 @@ const normalizedPath = path.replace(/\/$/, '');
           </ul>
         </div>
       </div>
-      <p class="legal-line">© 2026 {site.name} · Chongqing, China. Each service shows its quoted currency.</p>
+      }
+      <p class="legal-line">© 2026 {site.name} · {zh ? '中国重庆。计价币种以各服务页面为准。' : 'Chongqing, China. Each service shows its quoted currency.'}</p>
     </div>
   </footer>
-  <div class="cta-bar" role="complementary" aria-label="Quick actions">
-    <a class="btn btn-primary" href="/en/services/">Services &amp; prices</a>
-    <a class="btn btn-secondary" href="/en/booking/">Send an inquiry</a>
+  <div class="cta-bar" role="complementary" aria-label={zh ? '快捷操作' : 'Quick actions'}>
+    <a class="btn btn-primary" href={`${prefix}/services/`}>{zh ? '服务与价格' : 'Services & prices'}</a>
+    <a class="btn btn-secondary" href={`${prefix}/booking/`}>{zh ? '发送询单' : 'Send an inquiry'}</a>
   </div>
   <script>
+    const language = document.querySelector<HTMLAnchorElement>('[data-booking-switch]');
+    if (language) {
+      const destination = new URL(language.href);
+      const current = new URLSearchParams(location.search);
+      for (const key of ['product', 'sight']) {
+        const value = current.get(key);
+        if (value) destination.searchParams.set(key, value);
+      }
+      language.href = destination.href;
+      const inquiry = document.querySelector<HTMLFormElement>('#inquiry');
+      let hasEdits = false;
+      inquiry?.addEventListener('input', event => {
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) hasEdits = true;
+      });
+      language.addEventListener('click', event => {
+        const product = inquiry?.querySelector<HTMLSelectElement>('#product')?.value;
+        if (product) {
+          destination.searchParams.set('product', product);
+          if (product !== 'attractions') destination.searchParams.delete('sight');
+          language.href = destination.href;
+        }
+        if (hasEdits) {
+          const message = document.documentElement.lang === 'zh-Hans'
+            ? '切换语言将清空你刚填写的日期、人数和备注。仍要切换吗？'
+            : 'Switching language clears the dates, traveller count and notes you entered. Continue?';
+          if (!window.confirm(message)) event.preventDefault();
+        }
+      });
+    }
     const toggle = document.querySelector('.menu-toggle');
     const navEl = document.getElementById('main-nav');
     toggle?.addEventListener('click', () => {

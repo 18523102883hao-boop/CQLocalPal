@@ -1,0 +1,31 @@
+---
+import { photosForTour } from '../data/tour-photos';
+
+interface Props {
+  slug: string;
+  locale: 'en' | 'zh';
+}
+
+const { slug, locale } = Astro.props;
+const photos = photosForTour(slug);
+---
+{photos.length > 0 && (
+  <div class="tour-photos">
+    {photos.map(photo => (
+      <figure>
+        <img src={`/images/tours/${photo.file}.webp`} alt={photo.caption[locale]} width="960" height={photo.height} loading="lazy" decoding="async" />
+        <figcaption>
+          <strong>{photo.caption[locale]}</strong>
+          <span>{locale === 'zh' ? '摄影' : 'Photo'} · <a href={photo.source}>{photo.author}</a> · <a href={`https://creativecommons.org/licenses/by-sa/${photo.license}/`}>CC BY-SA {photo.license}</a> · {locale === 'zh' ? '缩放并转换为 WebP' : 'Resized and converted to WebP'}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+)}
+<style>
+  .tour-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  figure { margin: 0; min-width: 0; }
+  img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--ink); display: block; border-radius: var(--radius); }
+  figcaption { padding-top: .45rem; }
+  figcaption span { display: block; font-size: .82rem; }
+</style>

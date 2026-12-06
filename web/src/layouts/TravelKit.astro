@@ -35,6 +35,7 @@ const isKitIndex = path === '/en/travel-kit/' || path === '/en/travel-kit';
   <header class="site">
     <div class="container">
       <a class="logo" href="/en/travel-kit/">{site.name} · Travel kit</a>
+      {isKitIndex && <a class="locale-switch" href="/zh/" lang="zh-Hans" hreflang="zh-Hans">中文首页</a>}
       {!isKitIndex && <a class="btn btn-secondary" href="/en/travel-kit/" style="min-height:40px;padding:0.4rem 0.9rem;">← Saved kit</a>}
     </div>
   </header>

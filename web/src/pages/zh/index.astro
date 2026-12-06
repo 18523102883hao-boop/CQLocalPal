@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { getServices } from '../../data/services-zh';
+
+const highlights = getServices('zh').filter(service => ['72-hour-guide', 'free-consultation', 'concierge'].includes(service.slug));
+---
+<Base title="CQ Buddy 重庆本地通｜重庆行程、攻略与本地协助" description="查看重庆市内一日游、重庆与武隆二日游、免费行前咨询、本地管家、接送和住宿服务。">
+  <section class="yellow-band home-hero">
+    <div class="container home-hero-grid">
+      <div>
+        <p class="eyebrow">中国 · 重庆</p>
+        <h1>跟重庆本地人一起规划旅行</h1>
+        <p class="catalog-lead">出发前弄清支付、交通和住宿，抵达后有问题也能问本地人。从市内经典景点到武隆山野，挑一条适合你的路线。</p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/zh/services/">查看服务和价格</a>
+          <a class="btn btn-secondary" href="/zh/services/free-consultation/">免费行前咨询</a>
+        </div>
+      </div>
+      <img class="home-hero-art" src="/images/covers/chongqing-hero.webp" srcset="/images/covers/chongqing-hero-mobile.webp 748w, /images/covers/chongqing-hero.webp 1080w" sizes="(max-width: 759px) calc(100vw - 2.5rem), 580px" alt="重庆江畔、吊脚楼、索道、轻轨和 CQ Buddy 熊猫的插画" width="1080" height="720" decoding="async" fetchpriority="high" />
+    </div>
+  </section>
+  <nav class="home-quick-nav" aria-label="按需求浏览">
+    <div class="container">
+      <a href="/zh/services/#prepare">行前准备</a>
+      <a href="/zh/services/#support">旅途协助</a>
+      <a href="/zh/tours/">一日游与二日游</a>
+      <a href="/zh/services/#logistics">接送、包车与住宿</a>
+    </div>
+  </nav>
+  <section class="catalog-section">
+    <div class="container">
+      <h2>从出发前到抵达后的 72 小时</h2>
+      <div class="service-grid">{highlights.map(service => <ServiceCard {service} locale="zh" />)}</div>
+      <p class="section-after">想把机场交通和实用短语存到手机里？<a href="/en/travel-kit/" hreflang="en">打开免费离线工具包（英文）</a>。</p>
+    </div>
+  </section>
+  <section class="catalog-section catalog-alt">
+    <div class="container home-tour-grid">
+      <div>
+        <p class="eyebrow">合作旅行社履约</p>
+        <h2>一天看山城，两天加武隆</h2>
+        <p>市内一日游从磁器口走到亮灯后的洪崖洞。再留一天，就能继续前往武隆天生三桥和仙女山。</p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/zh/services/chongqing-city-one-day/">看市内一日游</a>
+          <a class="btn btn-secondary" href="/zh/services/chongqing-wulong-two-days/">看重庆与武隆二日游</a>
+        </div>
+        <p class="section-after small"><a href="/zh/partners/">查看旅行社资质</a></p>
+      </div>
+      <img class="service-cover" src="/images/covers/tours.webp" alt="" width="680" height="850" loading="lazy" decoding="async" />
+    </div>
+  </section>
+  <section class="catalog-section">
+    <div class="container home-logistics">
+      <div>
+        <h2>机场接送与住宿</h2>
+        <p>告诉我们航班、同行人数和想住的区域，我们会按你的行程确认车型、房型和费用。</p>
+        <a class="btn btn-primary" href="/zh/services/#logistics">查看接送与酒店价格</a>
+      </div>
+      <div>
+        <h2>在重庆需要现场协助？</h2>
+        <p>可咨询现场翻译与协助。我们会先确认人员和时间。</p>
+        <a class="btn btn-secondary" href="/zh/services/on-site-assistance/">查看现场协助</a>
+      </div>
+    </div>
+  </section>
+</Base>

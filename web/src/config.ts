@@ -19,8 +19,8 @@ export function contactLink(message: string) {
     : `mailto:${site.supportEmail}?subject=${encodeURIComponent('CQ Buddy inquiry')}&body=${encodeURIComponent(message)}`;
 }
 
-export const publishedLocales = ['en'];
-export const allLocales = ['en', 'ms', 'ko', 'ja'];
+export const publishedLocales = ['en', 'zh'];
+export const allLocales = ['en', 'zh', 'ms', 'ko', 'ja'];
 
 export const nav = [
   { href: '/en/services/', label: 'Services' },
