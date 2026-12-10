@@ -1,4 +1,5 @@
 ---
+import WhatsAppContact from './WhatsAppContact.astro';
 import Base from '../layouts/Base.astro';
 import ServiceCard from './ServiceCard.astro';
 import { getServices, getServiceGroups } from '../data/services-zh';
@@ -37,6 +38,7 @@ const zh = locale === 'zh';
         <a class="btn btn-primary" href={`/${locale}/booking/`}>{zh ? '发送询单' : 'Send an inquiry'}</a>
         <a class="btn btn-secondary" href={`/${locale}/partners/`}>{zh ? '旅行社资质' : 'Travel agency credentials'}</a>
       </div>
+      <div class="section-after"><WhatsAppContact {locale} /></div>
     </div>
   </section>
 </Base>

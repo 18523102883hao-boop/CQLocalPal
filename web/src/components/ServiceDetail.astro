@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TourPhotos from './TourPhotos.astro';
-import { site } from '../config';
+import WhatsAppContact from './WhatsAppContact.astro';
 import { attractions, guideShops, itineraryDays } from '../data/services';
 import { getAttractions, getServices, itineraryDaysZh } from '../data/services-zh';
 import { pretripFaq, pretripFaqZh } from '../data/pretrip-faq';
@@ -51,7 +51,6 @@ const cover = days.length > 0 ? undefined : service.cover;
         <h2>{zh ? '服务说明' : 'What to expect'}</h2>
         <ul class="service-details">{service.details.map(detail => <li>{detail}</li>)}</ul>
         {service.partner && <p><a href={`/${locale}/partners/`}>{zh ? '查看旅行社资质' : 'View travel agency credentials'}</a>{zh ? '。具体履约方以书面报价为准。' : '. Your quote identifies the operator responsible for your service.'}</p>}
-        {service.slug === 'free-consultation' && <p>{zh ? 'WhatsApp 名称' : 'WhatsApp name'}: {site.whatsappName}. <a href={`mailto:${site.supportEmail}`}>{zh ? '发邮件至' : 'Email'} {site.supportEmail}</a>.</p>}
         {service.slug === 'on-site-assistance' && <p>{zh ? '工作人员提供实务协助与翻译。需要警方、消防或急救时请拨打对应公共紧急电话。' : 'Our team provides practical support and interpretation. Call the appropriate public emergency service for a police, fire or medical response.'} <a href="/images/covers/emergency-numbers.webp" download>{zh ? '保存紧急号码卡片' : 'Save the emergency numbers card'}</a>.</p>}
         {service.slug === '72-hour-guide' && shops.length > 0 && (
           <div>
@@ -64,6 +63,7 @@ const cover = days.length > 0 ? undefined : service.cover;
       <aside class="service-card">
         <h3>{zh ? '询单请提供' : 'What to send us'}</h3>
         <p>{service.prompt}</p>
+        <WhatsAppContact {locale} service={service.name} />
         <a class="service-more" href={requestUrl}>{zh ? '开始询单' : 'Start your request'} <span aria-hidden="true">↗</span></a>
       </aside>
     </div>

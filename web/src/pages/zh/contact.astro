@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { site, whatsappUrl } from '../../config';
+import WhatsAppContact from '../../components/WhatsAppContact.astro';
+import { site } from '../../config';
 ---
 <Base title="联系 CQ Buddy｜重庆本地通" description="联系重庆本地通，免费咨询行程、查询服务档期或跟进预订。">
   <section class="yellow-band">
@@ -18,8 +19,7 @@ import { site, whatsappUrl } from '../../config';
       </article>
       <article class="service-card">
         <h2>WhatsApp</h2>
-        <p>商家名称为 {site.whatsappName}。</p>
-        {whatsappUrl && <a class="btn btn-primary" href={whatsappUrl}>打开 WhatsApp</a>}
+        <WhatsAppContact locale="zh" eager />
         <p>已预订的线上管家服务时段为北京时间 09:00–22:00。</p>
         <p>初次联系请省略护照号码和付款信息。</p>
       </article>

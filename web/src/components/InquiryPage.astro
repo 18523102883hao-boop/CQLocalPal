@@ -1,4 +1,5 @@
 ---
+import WhatsAppContact from './WhatsAppContact.astro';
 import Base from '../layouts/Base.astro';
 import { site, whatsappUrl } from '../config';
 import { attractions, legacyRequests, serviceGroups, services } from '../data/services';
@@ -42,7 +43,7 @@ const copy = zh ? {
   privacy: '我们如何处理你的信息（英文）',
   next: '接下来会怎样？',
   quote: '付费服务的书面报价会注明包含项目、实际服务方和取消条款。',
-  account: 'WhatsApp 名称：',
+  account: '直接在 WhatsApp 咨询',
   catalog: '查看服务和价格',
 } : {
   title: 'Send a travel inquiry',
@@ -65,7 +66,7 @@ const copy = zh ? {
   privacy: 'How we handle your information',
   next: 'What happens next',
   quote: 'For paid services, the written quote includes what’s covered, who operates your booking and the cancellation terms.',
-  account: 'WhatsApp name:',
+  account: 'Ask us on WhatsApp',
   catalog: 'Compare services and prices',
 };
 ---
@@ -104,7 +105,7 @@ const copy = zh ? {
           <div class="action-row">
             <button type="submit" class="btn btn-primary" value="email">{copy.email}</button>
             <button type="submit" class="btn btn-secondary" value="copy">{copy.copy}</button>
-            {whatsappUrl && <button type="submit" class="btn btn-secondary" value="whatsapp">{copy.whatsapp}</button>}
+            <button type="submit" class="btn btn-secondary" value="whatsapp">{copy.whatsapp}</button>
           </div>
           <div id="manual-draft" hidden>
             <label for="draft-text">{copy.draft}</label>
@@ -117,9 +118,11 @@ const copy = zh ? {
         <p class="small"><a href="/en/legal/privacy/" hreflang={zh ? 'en' : undefined}>{copy.privacy}</a></p>
       </div>
       <aside class="service-card">
+        <h2>{copy.account}</h2>
+        <WhatsAppContact {locale} eager />
+        <hr />
         <h2>{copy.next}</h2>
         <p>{copy.quote}</p>
-        <p>{copy.account} <strong>{site.whatsappName}</strong></p>
         <a href={`/${locale}/services/`}>{copy.catalog}</a>
       </aside>
     </div>

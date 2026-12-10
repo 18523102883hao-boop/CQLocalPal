@@ -1,4 +1,5 @@
 ---
+import WhatsAppContact from '../../../components/WhatsAppContact.astro';
 import Base from '../../../layouts/Base.astro';
 import ServiceCard from '../../../components/ServiceCard.astro';
 import ProductCard from '../../../components/ProductCard.astro';
@@ -32,6 +33,12 @@ const experiences = ['first-night', 'private', 'first-night-family', 'non-spicy-
           return <ProductCard {href} name={p.name} priceCny={p.priceCny} unit={p.priceUnit} meta={`${p.duration} · ${p.partySize}`} pitch={p.shortPitch} status={p.status} ctaLabel={p.ctaLabel} />;
         })}
       </div>
+    </div>
+  </section>
+  <section class="catalog-section catalog-alt">
+    <div class="container readable">
+      <h2>Ask us about your Chongqing trip</h2>
+      <WhatsAppContact locale="en" />
     </div>
   </section>
 </Base>

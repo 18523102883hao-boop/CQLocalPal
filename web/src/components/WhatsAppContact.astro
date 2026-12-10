@@ -1,0 +1,55 @@
+---
+import { contactLink, whatsappNumber, whatsappQrUrl } from '../config';
+
+interface Props {
+  locale?: 'en' | 'zh';
+  service?: string;
+  eager?: boolean;
+}
+
+const { locale = 'en', service, eager = false } = Astro.props;
+const zh = locale === 'zh';
+const message = service
+  ? (zh ? `CQ Buddy，你好！我想咨询${service}。` : `Hi CQ Buddy! I’d like to ask about ${service}.`)
+  : (zh ? 'CQ Buddy，你好！我想咨询重庆旅行。' : 'Hi CQ Buddy! I have a question about my Chongqing trip.');
+---
+<div class="whatsapp-contact">
+  <a class="whatsapp-qr" href={whatsappQrUrl} aria-label={zh ? '打开 WhatsApp 二维码链接' : 'Open the WhatsApp QR link'}>
+    <img src="/images/whatsapp-qr.png" width="296" height="296"
+      loading={eager ? 'eager' : 'lazy'} decoding="async"
+      alt={zh ? '扫描二维码联系 CQ Buddy 的 WhatsApp' : 'Scan this QR code to contact CQ Buddy on WhatsApp'} />
+  </a>
+  <div>
+    <p>{zh ? '用手机扫描二维码，咨询服务、档期或预订。' : 'Scan with your phone to ask about services, availability or booking.'}</p>
+    <a class="btn btn-secondary" href={contactLink(message)}>{zh ? '打开 WhatsApp' : 'Open WhatsApp'}</a>
+    <p class="small muted whatsapp-number">+{whatsappNumber}</p>
+  </div>
+</div>
+
+<style>
+  .whatsapp-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+  .whatsapp-contact > div {
+    flex: 1 1 11rem;
+  }
+  .whatsapp-qr {
+    display: block;
+    width: 10rem;
+    max-width: 100%;
+  }
+  .whatsapp-qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .whatsapp-contact p {
+    margin: 0 0 .65rem;
+  }
+  .whatsapp-contact .whatsapp-number {
+    margin: .5rem 0 0;
+  }
+</style>

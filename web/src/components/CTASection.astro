@@ -1,11 +1,12 @@
 ---
+import WhatsAppContact from './WhatsAppContact.astro';
 import { site } from '../config';
 interface Props {
   sku?: string;
   heading?: string;
   primary?: boolean;
 }
-const { heading = 'Still deciding? Ask a real local.', primary = false } = Astro.props;
+const { sku, heading = 'Still deciding? Ask a real local.', primary = false } = Astro.props;
 
 ---
 <section class="sand">
@@ -19,5 +20,10 @@ const { heading = 'Still deciding? Ask a real local.', primary = false } = Astro
       &nbsp;
       <a class="btn btn-secondary" href="/en/booking/">Send an inquiry</a>
     </p>
+    <div class="contact-wrap"><WhatsAppContact service={sku} /></div>
   </div>
 </section>
+
+<style>
+  .contact-wrap { max-width: 30rem; margin: 1.5rem auto 0; text-align: start; }
+</style>

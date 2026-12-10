@@ -1,4 +1,5 @@
 ---
+import WhatsAppContact from '../../components/WhatsAppContact.astro';
 import Base from '../../layouts/Base.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import { getServices } from '../../data/services-zh';
@@ -62,6 +63,12 @@ const highlights = getServices('zh').filter(service => ['72-hour-guide', 'free-c
         <p>可咨询现场翻译与协助。我们会先确认人员和时间。</p>
         <a class="btn btn-secondary" href="/zh/services/on-site-assistance/">查看现场协助</a>
       </div>
+    </div>
+  </section>
+  <section class="catalog-section catalog-alt">
+    <div class="container readable">
+      <h2>在 WhatsApp 咨询重庆旅行</h2>
+      <WhatsAppContact locale="zh" />
     </div>
   </section>
 </Base>

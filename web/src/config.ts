@@ -3,20 +3,17 @@ export const site = {
   tagline: 'Trip planning and local help in Chongqing.',
   url: 'https://www.cqbuddy.com',
   supportEmail: 'inquiry@cqbuddy.com',
-  whatsappName: 'cqbuddy',
   supportHours: '09:00–22:00 (China time)',
   responsePromise: 'Concierge support',
 };
 
-const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER?.trim();
-export const whatsappUrl = whatsappNumber && /^[1-9]\d{6,14}$/.test(whatsappNumber)
-  ? `https://wa.me/${whatsappNumber}`
-  : undefined;
+// Public customer contact confirmed by the business owner.
+export const whatsappNumber = '8618584636686';
+export const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+export const whatsappQrUrl = 'https://wa.me/qr/VAVO3LJQXWVUD1?s=p';
 
 export function contactLink(message: string) {
-  return whatsappUrl
-    ? `${whatsappUrl}?text=${encodeURIComponent(message)}`
-    : `mailto:${site.supportEmail}?subject=${encodeURIComponent('CQ Buddy inquiry')}&body=${encodeURIComponent(message)}`;
+  return `${whatsappUrl}?text=${encodeURIComponent(message)}`;
 }
 
 export const publishedLocales = ['en', 'zh'];

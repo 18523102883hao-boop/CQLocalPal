@@ -1,7 +1,7 @@
 ---
 import TravelKit from '../../../layouts/TravelKit.astro';
 import ShareButton from '../../../components/ShareButton.astro';
-import { site, whatsappUrl } from '../../../config';
+import { site, whatsappUrl, whatsappNumber } from '../../../config';
 import { getCollection } from 'astro:content';
 
 const guides = (await getCollection('guides')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
@@ -66,7 +66,7 @@ const reviewedAt = guides.reduce<string>((acc, g) => (g.data.date.toISOString() 
       <!-- 公共联系卡 -->
       <h2 style="margin-top:2.5rem;">Public contact card</h2>
       <div class="card">
-        <p><strong>WhatsApp:</strong> {whatsappUrl ? <a href={whatsappUrl} rel="noopener">{site.whatsappName}</a> : site.whatsappName}<br />
+        <p><strong>WhatsApp:</strong> <a href={whatsappUrl} rel="noopener">+{whatsappNumber}</a><br />
         <strong>Email:</strong> <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a><br />
         <strong>Concierge hours:</strong> {site.supportHours}</p>
         <p class="small muted">Tip: screenshot this card before you fly, so the contact details are in your photos even without any app.</p>

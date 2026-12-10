@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { site, whatsappUrl } from '../../config';
+import WhatsAppContact from '../../components/WhatsAppContact.astro';
+import { site } from '../../config';
 ---
 <Base title="Contact a Chongqing Local | CQ Buddy" description="Contact CQ Buddy for free pre-trip advice or help with a local service in Chongqing.">
   <section class="yellow-band">
@@ -18,8 +19,7 @@ import { site, whatsappUrl } from '../../config';
       </article>
       <article class="service-card">
         <h2>WhatsApp</h2>
-        <p>Business name: {site.whatsappName}.</p>
-        {whatsappUrl && <a class="btn btn-primary" href={whatsappUrl}>Open WhatsApp</a>}
+        <WhatsAppContact locale="en" eager />
         <p>Booked concierge support runs {site.supportHours}.</p>
         <p>Leave passport numbers and payment details out of your first message.</p>
       </article>

@@ -1,4 +1,5 @@
 ---
+import WhatsAppContact from '../../../components/WhatsAppContact.astro';
 import Base from '../../../layouts/Base.astro';
 import ServiceCard from '../../../components/ServiceCard.astro';
 import { getServices } from '../../../data/services-zh';
@@ -28,6 +29,12 @@ const partnerTours = getServices('zh').filter(service => ['chongqing-city-one-da
         <li><a href="/en/tours/private/" hreflang="en">本地向导私人一日游（英文）</a></li>
         <li><a href="/en/add-ons/non-spicy-food-tour/" hreflang="en">不辣美食散步（英文）</a></li>
       </ul>
+    </div>
+  </section>
+  <section class="catalog-section catalog-alt">
+    <div class="container readable">
+      <h2>在 WhatsApp 咨询重庆旅行</h2>
+      <WhatsAppContact locale="zh" />
     </div>
   </section>
 </Base>
